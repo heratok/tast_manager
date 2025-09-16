@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme color variables */
+:root {
+  --theme-primary: #2563eb;
+  --theme-secondary: #1d4ed8;
+  --theme-accent: #2563eb;
+}
+
+[data-theme="blue"] {
+  --theme-primary: #2563eb;
+  --theme-secondary: #1d4ed8;
+  --theme-accent: #2563eb;
+}
+
+[data-theme="green"] {
+  --theme-primary: #16a34a;
+  --theme-secondary: #15803d;
+  --theme-accent: #16a34a;
+}
+
+[data-theme="purple"] {
+  --theme-primary: #9333ea;
+  --theme-secondary: #7c3aed;
+  --theme-accent: #9333ea;
+}
+
+[data-theme="red"] {
+  --theme-primary: #dc2626;
+  --theme-secondary: #b91c1c;
+  --theme-accent: #dc2626;
+}
+
+[data-theme="orange"] {
+  --theme-primary: #ea580c;
+  --theme-secondary: #c2410c;
+  --theme-accent: #ea580c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  height: 100vh;
+  font-family: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+}
+
+/* Ensure full height layout */
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom scrollbar for webkit browsers */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-thumb {
+  background: #4a5568;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #718096;
+}
