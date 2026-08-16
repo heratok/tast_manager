@@ -2,77 +2,123 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme color variables */
-:root {
-  --theme-primary: #2563eb;
-  --theme-secondary: #1d4ed8;
-  --theme-accent: #2563eb;
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+
+    --chart-low: 142 76% 36%;
+    --chart-medium: 38 92% 50%;
+    --chart-high: 0 84% 60%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+    --chart-low: 142 70% 45%;
+    --chart-medium: 38 92% 55%;
+    --chart-high: 0 72% 60%;
+  }
+
+  /* Color themes overrides for --primary and --ring */
+  [data-theme="blue"] {
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --ring: 221.2 83.2% 53.3%;
+  }
+  [data-theme="green"] {
+    --primary: 142.1 76.2% 36.3%;
+    --primary-foreground: 144 80% 98%;
+    --ring: 142.1 76.2% 36.3%;
+  }
+  [data-theme="purple"] {
+    --primary: 262.1 83.3% 57.8%;
+    --primary-foreground: 210 40% 98%;
+    --ring: 262.1 83.3% 57.8%;
+  }
+  [data-theme="red"] {
+    --primary: 346.8 77.2% 49.8%;
+    --primary-foreground: 210 40% 98%;
+    --ring: 346.8 77.2% 49.8%;
+  }
+  [data-theme="orange"] {
+    --primary: 24.6 95% 53.1%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --ring: 24.6 95% 53.1%;
+  }
+
+  .dark[data-theme="blue"] { --primary: 217.2 91.2% 59.8%; --primary-foreground: 222.2 47.4% 11.2%; --ring: 217.2 91.2% 59.8%; }
+  .dark[data-theme="green"] { --primary: 142.1 70.6% 45.3%; --primary-foreground: 144 80% 98%; --ring: 142.1 70.6% 45.3%; }
+  .dark[data-theme="purple"] { --primary: 263.4 70% 65%; --primary-foreground: 222.2 47.4% 11.2%; --ring: 263.4 70% 65%; }
+  .dark[data-theme="red"] { --primary: 346.8 77.2% 59.8%; --primary-foreground: 222.2 47.4% 11.2%; --ring: 346.8 77.2% 59.8%; }
+  .dark[data-theme="orange"] { --primary: 24.6 95% 60%; --primary-foreground: 222.2 47.4% 11.2%; --ring: 24.6 95% 60%; }
 }
 
-[data-theme="blue"] {
-  --theme-primary: #2563eb;
-  --theme-secondary: #1d4ed8;
-  --theme-accent: #2563eb;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary;
+  }
 }
 
-[data-theme="green"] {
-  --theme-primary: #16a34a;
-  --theme-secondary: #15803d;
-  --theme-accent: #16a34a;
-}
-
-[data-theme="purple"] {
-  --theme-primary: #9333ea;
-  --theme-secondary: #7c3aed;
-  --theme-accent: #9333ea;
-}
-
-[data-theme="red"] {
-  --theme-primary: #dc2626;
-  --theme-secondary: #b91c1c;
-  --theme-accent: #dc2626;
-}
-
-[data-theme="orange"] {
-  --theme-primary: #ea580c;
-  --theme-secondary: #c2410c;
-  --theme-accent: #ea580c;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  min-width: 320px;
-  height: 100vh;
-  font-family: inherit;
-  line-height: inherit;
-  font-weight: inherit;
-}
-
-/* Ensure full height layout */
-#root {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Custom scrollbar for webkit browsers */
+/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -80,19 +126,18 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e0;
-  border-radius: 4px;
+  @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40 transition-colors;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #a0aec0;
+/* Glassmorphism helpers */
+.glass-panel {
+  @apply bg-card/80 backdrop-blur-md border border-border/60 shadow-sm;
 }
 
-/* Dark mode scrollbar */
-.dark ::-webkit-scrollbar-thumb {
-  background: #4a5568;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #718096;
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-pulse-subtle,
+  .animate-spin-slow {
+    animation: none;
+  }
 }

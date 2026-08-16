@@ -1,10 +1,17 @@
-import React, { useState } from "react";
-import type { Task } from "../hooks/useTaskFilters";
+import React, { useState } from "react"
+import type { Task } from "../hooks/useTaskFilters"
+import { Badge } from "./ui/badge"
+import { Card, CardContent } from "./ui/card"
+import { Button } from "./ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
+import { Calendar, Edit3, Trash2, CheckCircle2, Circle, Clock } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface TaskCardProps {
   task: Task;
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
+  onMove: (taskId: string, newStatus: Task["status"]) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
 }
@@ -13,118 +20,136 @@ const TaskCard: React.FC<TaskCardProps> = ({
   task,
   onEdit,
   onDelete,
+  onMove,
   onDragStart,
   onDragEnd,
 }) => {
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case "High":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "Medium":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
-      case "Low":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300";
-    }
-  };
+  const [isDragging, setIsDragging] = useState(false)
 
-  const handleDelete = () => {
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation() // Prevent click through
     if (window.confirm(`Are you sure you want to delete "${task.title}"?`)) {
-      onDelete(task.id);
+      onDelete(task.id)
     }
-  };
+  }
 
   const handleDragStart = (e: React.DragEvent) => {
-    e.dataTransfer.setData("text/plain", task.id);
+    setIsDragging(true)
+    e.dataTransfer.setData("text/plain", task.id)
     if (onDragStart) {
-      onDragStart();
+      onDragStart()
     }
-  };
+  }
 
   const handleDragEnd = () => {
+    setIsDragging(false)
     if (onDragEnd) {
-      onDragEnd();
+      onDragEnd()
     }
-  };
+  }
 
   return (
-    <div
-      className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-3 hover:shadow-md transition-shadow cursor-move"
-      draggable
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.95, y: 10 }}
+      animate={{ opacity: isDragging ? 0.4 : 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: -10 }}
+      transition={{
+        type: "spring",
+        stiffness: 400,
+        damping: 30,
+      }}
+      className="group cursor-grab active:cursor-grabbing outline-none mb-3"
     >
-      <div className="flex justify-between items-start mb-2">
-        <h3 className="font-semibold text-gray-900 dark:text-white text-sm flex-1 mr-2">
-          {task.title}
-        </h3>
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(
-            task.priority
-          )}`}
-        >
-          {task.priority}
-        </span>
-      </div>
-      <p className="text-gray-600 dark:text-gray-300 text-sm mb-3 line-clamp-2">
-        {task.description}
-      </p>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-          <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              fillRule="evenodd"
-              d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-              clipRule="evenodd"
-            />
-          </svg>
-          {task.dueDate}
-        </div>
-        <div className="flex space-x-1">
-          <button
-            onClick={() => onEdit(task)}
-            className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            title="Edit task"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+      <div draggable onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <Card className="border border-border/40 bg-card hover:border-primary/30 dark:hover:border-primary/20 hover:shadow-md transition-all duration-200 overflow-hidden">
+        <CardContent className="p-4 space-y-3.5">
+          {/* Top Row: Title & Priority */}
+          <div className="flex justify-between items-start gap-2">
+            <h4 className="font-semibold text-foreground text-sm leading-tight line-clamp-1 group-hover:text-primary transition-colors">
+              {task.title}
+            </h4>
+            <Badge
+              variant={
+                task.priority === "High"
+                  ? "destructive"
+                  : task.priority === "Medium"
+                  ? "warning"
+                  : "success"
+              }
+              className="text-[9px] uppercase font-bold shrink-0 tracking-wider h-5 px-2"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-              />
-            </svg>
-          </button>
-          <button
-            onClick={handleDelete}
-            className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-            title="Delete task"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-          </button>
-        </div>
+              {task.priority}
+            </Badge>
+          </div>
+
+          {/* Body: Description */}
+          {task.description && (
+            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+              {task.description}
+            </p>
+          )}
+
+          {/* Bottom Row: Due Date & Actions */}
+          <div className="flex items-center justify-between pt-1 text-xs">
+            {/* Due Date */}
+            <div className="flex items-center text-muted-foreground gap-1 font-medium bg-muted/40 py-1 px-2 rounded-lg border border-border/20">
+              <Calendar className="size-3.5 text-muted-foreground/80" />
+              <span>
+                {new Date(task.dueDate).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="flex space-x-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onEdit(task)
+                }}
+                 className="size-11 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary"
+                 aria-label={`Edit task: ${task.title}`}
+                 title="Edit task"
+              >
+                <Edit3 className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleDelete}
+                 className="size-11 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                 aria-label={`Delete task: ${task.title}`}
+                 title="Delete task"
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor={`task-status-${task.id}`} className="sr-only">Change status for {task.title}</label>
+            <Select value={task.status} onValueChange={(value) => onMove(task.id, value as Task["status"])}>
+              <SelectTrigger id={`task-status-${task.id}`} aria-label={`Change status for ${task.title}`} className="h-11 min-w-0 flex-1 rounded-lg text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todo">To Do</SelectItem>
+                <SelectItem value="inprogress">In Progress</SelectItem>
+                <SelectItem value="done">Done</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
       </div>
-    </div>
-  );
-};
+    </motion.div>
+  )
+}
 
 interface KanbanColumnProps {
   title: string;
@@ -132,6 +157,7 @@ interface KanbanColumnProps {
   count: number;
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
+  onMove: (taskId: string, newStatus: Task["status"]) => void;
   onDrop?: (taskId: string, newStatus: string) => void;
   onDragEnter?: (columnTitle: string) => void;
   onDragLeave?: () => void;
@@ -146,6 +172,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
   count,
   onEdit,
   onDelete,
+  onMove,
   onDrop,
   onDragEnter,
   onDragLeave,
@@ -153,108 +180,136 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
   onDragEnd,
   isDragOver = false,
 }) => {
-  const getColumnColor = (title: string) => {
+  const getColumnStyle = (title: string) => {
     switch (title) {
       case "To Do":
-        return "border-blue-200 dark:border-blue-800";
+        return {
+          border: "border-blue-500/10",
+          iconColor: "text-blue-500",
+          icon: Circle,
+        }
       case "In Progress":
-        return "border-yellow-200 dark:border-yellow-800";
+        return {
+          border: "border-amber-500/10",
+          iconColor: "text-amber-500 animate-pulse-subtle",
+          icon: Clock,
+        }
       case "Done":
-        return "border-green-200 dark:border-green-800";
+        return {
+          border: "border-emerald-500/10",
+          iconColor: "text-emerald-500",
+          icon: CheckCircle2,
+        }
       default:
-        return "border-gray-200 dark:border-gray-700";
+        return {
+          border: "border-border/30",
+          iconColor: "text-muted-foreground",
+          icon: Circle,
+        }
     }
-  };
+  }
 
   const getStatusFromTitle = (title: string): string => {
     switch (title) {
       case "To Do":
-        return "todo";
+        return "todo"
       case "In Progress":
-        return "inprogress";
+        return "inprogress"
       case "Done":
-        return "done";
+        return "done"
       default:
-        return "todo";
+        return "todo"
     }
-  };
+  }
 
   const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault(); // Allow drop
-  };
+    e.preventDefault()
+  }
 
   const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const taskId = e.dataTransfer.getData("text/plain");
-    const newStatus = getStatusFromTitle(title);
+    e.preventDefault()
+    const taskId = e.dataTransfer.getData("text/plain")
+    const newStatus = getStatusFromTitle(title)
     if (onDrop) {
-      onDrop(taskId, newStatus);
+      onDrop(taskId, newStatus)
     }
-  };
+  }
 
   const handleDragEnter = () => {
     if (onDragEnter) {
-      onDragEnter(title);
+      onDragEnter(title)
     }
-  };
+  }
 
   const handleDragLeave = () => {
     if (onDragLeave) {
-      onDragLeave();
+      onDragLeave()
     }
-  };
+  }
+
+  const columnConfig = getColumnStyle(title)
+  const IconComponent = columnConfig.icon
 
   return (
     <div
-      className={`flex-1 min-w-0 bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-2 transition-colors ${
-        isDragOver
-          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-          : getColumnColor(title)
-      }`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
+        className={`flex-1 min-w-0 md:min-w-[280px] bg-muted/20 border rounded-2xl p-4 flex flex-col transition-all duration-300 ${
+        isDragOver
+          ? "border-primary bg-primary/5 ring-1 ring-primary/10 shadow-sm"
+          : `${columnConfig.border} bg-muted/10`
+      }`}
     >
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-gray-900 dark:text-white text-lg">
-          {title}
-        </h2>
-        <span className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full text-sm font-medium">
+      {/* Column Header */}
+      <div className="flex items-center justify-between mb-4 pb-1">
+        <div className="flex items-center space-x-2.5">
+          <IconComponent className={`size-4.5 ${columnConfig.iconColor}`} />
+          <h3 className="font-bold text-foreground text-base tracking-tight">
+            {title}
+          </h3>
+        </div>
+        <Badge variant="secondary" className="font-bold px-2.5 h-5 rounded-md">
           {count}
-        </span>
+        </Badge>
       </div>
-      <div className="space-y-3 min-h-[400px]">
-        {tasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            onDragStart={onDragStart}
-            onDragEnd={onDragEnd}
-          />
-        ))}
+
+      {/* Task List container */}
+      <div className="flex-1 overflow-y-auto min-h-[350px] scrollbar-none pr-1">
+        <AnimatePresence mode="popLayout">
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onMove={onMove}
+              onDragStart={onDragStart}
+              onDragEnd={onDragEnd}
+            />
+          ))}
+        </AnimatePresence>
+
         {tasks.length === 0 && (
-          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            <svg
-              className="w-12 h-12 mx-auto mb-3 opacity-50"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-            No tasks yet
-          </div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="h-full flex flex-col items-center justify-center py-16 text-center text-muted-foreground/60"
+          >
+            <div className="p-3.5 bg-muted/40 rounded-full border border-border/20 mb-3.5">
+              <IconComponent className="size-5.5 text-muted-foreground/40" />
+            </div>
+            <p className="text-xs font-semibold">Empty Column</p>
+            <p className="text-[10px] text-muted-foreground/40 max-w-[150px] mt-1">
+              Drag tasks here or create one from the toolbar.
+            </p>
+          </motion.div>
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
 interface TaskBoardProps {
   filteredTasks: Task[];
@@ -269,46 +324,43 @@ const TaskBoard: React.FC<TaskBoardProps> = ({
   onDeleteTask,
   onMoveTask,
 }) => {
-  const [draggedOverColumn, setDraggedOverColumn] = useState<string | null>(
-    null
-  );
+  const [draggedOverColumn, setDraggedOverColumn] = useState<string | null>(null)
 
-  const handleDragStart = () => {
-    // Optional: Add visual feedback or logging
-  };
+  const handleDragStart = () => {}
 
   const handleDragEnd = () => {
-    setDraggedOverColumn(null);
-  };
+    setDraggedOverColumn(null)
+  }
 
   const handleDrop = (taskId: string, newStatus: string) => {
-    onMoveTask(taskId, newStatus as Task["status"]);
-    setDraggedOverColumn(null);
-  };
+    onMoveTask(taskId, newStatus as Task["status"])
+    setDraggedOverColumn(null)
+  }
 
   const handleColumnDragOver = (columnTitle: string) => {
-    setDraggedOverColumn(columnTitle);
-  };
+    setDraggedOverColumn(columnTitle)
+  }
 
   const handleColumnDragLeave = () => {
-    setDraggedOverColumn(null);
-  };
+    setDraggedOverColumn(null)
+  }
 
   // Group tasks by status
-  const todoTasks = filteredTasks.filter((task) => task.status === "todo");
+  const todoTasks = filteredTasks.filter((task) => task.status === "todo")
   const inProgressTasks = filteredTasks.filter(
     (task) => task.status === "inprogress"
-  );
-  const doneTasks = filteredTasks.filter((task) => task.status === "done");
+  )
+  const doneTasks = filteredTasks.filter((task) => task.status === "done")
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+    <div className="grid min-w-0 grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 h-full items-start">
       <KanbanColumn
         title="To Do"
         tasks={todoTasks}
         count={todoTasks.length}
         onEdit={onEditTask}
         onDelete={onDeleteTask}
+        onMove={onMoveTask}
         onDrop={handleDrop}
         onDragEnter={handleColumnDragOver}
         onDragLeave={handleColumnDragLeave}
@@ -322,6 +374,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({
         count={inProgressTasks.length}
         onEdit={onEditTask}
         onDelete={onDeleteTask}
+        onMove={onMoveTask}
         onDrop={handleDrop}
         onDragEnter={handleColumnDragOver}
         onDragLeave={handleColumnDragLeave}
@@ -335,6 +388,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({
         count={doneTasks.length}
         onEdit={onEditTask}
         onDelete={onDeleteTask}
+        onMove={onMoveTask}
         onDrop={handleDrop}
         onDragEnter={handleColumnDragOver}
         onDragLeave={handleColumnDragLeave}
@@ -343,7 +397,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({
         isDragOver={draggedOverColumn === "Done"}
       />
     </div>
-  );
-};
+  )
+}
 
-export default TaskBoard;
+export default TaskBoard

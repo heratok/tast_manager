@@ -1,5 +1,24 @@
-import React, { useState } from "react";
-import type { Task } from "../hooks/useTaskFilters";
+import React, { useState, useEffect } from "react"
+import type { Task } from "../hooks/useTaskFilters"
+import { Input } from "./ui/input"
+import { Textarea } from "./ui/textarea"
+import { Button } from "./ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "./ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select"
+import { AlertCircle } from "lucide-react"
 
 export interface TaskFormData {
   title: string;
@@ -24,175 +43,196 @@ const TaskModal: React.FC<TaskModalProps> = ({
   mode,
 }) => {
   const [formData, setFormData] = useState<TaskFormData>({
-    title: initialData?.title || "",
-    description: initialData?.description || "",
-    priority: initialData?.priority || "Medium",
-    dueDate: initialData?.dueDate || "",
-  });
+    title: "",
+    description: "",
+    priority: "Medium",
+    dueDate: "",
+  })
 
-  const [errors, setErrors] = useState<Partial<TaskFormData>>({});
+  const [errors, setErrors] = useState<Partial<TaskFormData>>({})
+
+  // Sync state when modal opens or initialData changes
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        title: initialData?.title || "",
+        description: initialData?.description || "",
+        priority: initialData?.priority || "Medium",
+        dueDate: initialData?.dueDate || "",
+      })
+      setErrors({})
+    }
+  }, [initialData, isOpen])
 
   const validateForm = (): boolean => {
-    const newErrors: Partial<TaskFormData> = {};
+    const newErrors: Partial<TaskFormData> = {}
 
     if (!formData.title.trim()) {
-      newErrors.title = "Title is required";
+      newErrors.title = "Title is required"
     }
 
     if (!formData.dueDate) {
-      newErrors.dueDate = "Due date is required";
+      newErrors.dueDate = "Due date is required"
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     if (validateForm()) {
-      onSave(formData);
-      onClose();
+      onSave(formData)
+      onClose()
     }
-  };
+  }
 
-  const handleClose = () => {
-    setFormData({
-      title: "",
-      description: "",
-      priority: "Medium",
-      dueDate: "",
-    });
-    setErrors({});
-    onClose();
-  };
-
-  if (!isOpen) return null;
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      onClose()
+    }
+  }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 md:p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-4 md:p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg md:text-xl font-semibold text-gray-900 dark:text-white pr-2">
-              {mode === "create" ? "Create New Task" : "Edit Task"}
-            </h2>
-            <button
-              onClick={handleClose}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
-            >
-              <svg
-                className="w-5 h-5 md:w-6 md:h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[460px] border border-border/40 p-6 overflow-hidden">
+        <DialogHeader className="space-y-1.5">
+          <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+            {mode === "create" ? "Create New Task" : "Edit Task Details"}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {mode === "create"
+              ? "Add a new item to your board. Fill out the details below."
+              : "Update your task details and deadline. Changes apply instantly."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-5 pt-3">
+          {/* Title field */}
+          <div className="space-y-1.5">
+            <label htmlFor="task-title" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Title <span className="text-destructive">*</span>
+            </label>
+            <Input
+              type="text"
+              id="task-title"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? "task-title-error" : undefined}
+              value={formData.title}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
+              className={`rounded-xl h-10 border-border/60 bg-background/50 focus-visible:ring-offset-0 focus-visible:ring-1 ${
+                errors.title ? "border-destructive focus-visible:ring-destructive" : ""
+              }`}
+              placeholder="What are you working on?"
+            />
+            {errors.title && (
+              <p id="task-title-error" className="text-xs text-destructive flex items-center gap-1 font-medium mt-1">
+                <AlertCircle className="size-3.5" />
+                {errors.title}
+              </p>
+            )}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Title *
+          {/* Description field */}
+          <div className="space-y-1.5">
+            <label htmlFor="task-description" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Description
+            </label>
+              <Textarea
+              id="task-description"
+              aria-invalid={false}
+              aria-describedby="task-description-hint"
+              value={formData.description}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+              rows={3}
+              className="rounded-xl border-border/60 bg-background/50 focus-visible:ring-offset-0 focus-visible:ring-1 resize-none text-sm p-3"
+              placeholder="Provide a short description of the task..."
+            />
+            <p id="task-description-hint" className="sr-only">Optional task details</p>
+          </div>
+
+          {/* Double Columns for Priority & Due Date */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Priority Select */}
+            <div className="space-y-1.5">
+              <label htmlFor="task-priority" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Priority
               </label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
+              <Select
+                value={formData.priority}
+                onValueChange={(val) =>
+                  setFormData({
+                    ...formData,
+                    priority: val as "Low" | "Medium" | "High",
+                  })
                 }
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm md:text-base ${
-                  errors.title ? "border-red-500" : "border-gray-300"
-                }`}
-                placeholder="Enter task title"
-              />
-              {errors.title && (
-                <p className="text-red-500 text-sm mt-1">{errors.title}</p>
-              )}
+              >
+                <SelectTrigger id="task-priority" aria-invalid={false} aria-describedby="task-priority-hint" className="rounded-xl h-10 border-border/60 bg-background/50 text-xs text-muted-foreground [&_span]:text-foreground [&_span]:font-medium">
+                  <SelectValue placeholder="Select priority" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Low">Low Priority</SelectItem>
+                  <SelectItem value="Medium">Medium Priority</SelectItem>
+                  <SelectItem value="High">High Priority</SelectItem>
+                </SelectContent>
+              </Select>
+              <p id="task-priority-hint" className="sr-only">Choose a priority for this task</p>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Description
+            {/* Due Date Input */}
+            <div className="space-y-1.5">
+                <label htmlFor="task-due-date" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Due Date <span className="text-destructive">*</span>
               </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm md:text-base resize-none"
-                placeholder="Enter task description"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Priority
-                </label>
-                <select
-                  value={formData.priority}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      priority: e.target.value as "Low" | "Medium" | "High",
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm md:text-base"
-                >
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Due Date *
-                </label>
-                <input
+              <div className="relative">
+                <Input
                   type="date"
+                  id="task-due-date"
+                  aria-invalid={Boolean(errors.dueDate)}
+                  aria-describedby={errors.dueDate ? "task-due-date-error" : undefined}
                   value={formData.dueDate}
                   onChange={(e) =>
                     setFormData({ ...formData, dueDate: e.target.value })
                   }
-                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm md:text-base ${
-                    errors.dueDate ? "border-red-500" : "border-gray-300"
+                  className={`rounded-xl h-10 border-border/60 bg-background/50 focus-visible:ring-offset-0 focus-visible:ring-1 ${
+                    errors.dueDate ? "border-destructive focus-visible:ring-destructive" : ""
                   }`}
                 />
-                {errors.dueDate && (
-                  <p className="text-red-500 text-sm mt-1">{errors.dueDate}</p>
-                )}
               </div>
+              {errors.dueDate && (
+                <p id="task-due-date-error" className="text-xs text-destructive flex items-center gap-1 font-medium mt-1">
+                  <AlertCircle className="size-3.5" />
+                  {errors.dueDate}
+                </p>
+              )}
             </div>
+          </div>
 
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm md:text-base"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm md:text-base"
-              >
-                {mode === "create" ? "Create Task" : "Update Task"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-};
+          {/* Footer actions */}
+          <DialogFooter className="gap-2 sm:gap-0 pt-4 border-t border-border/40">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="rounded-xl h-10 text-xs font-semibold"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="rounded-xl h-10 text-xs font-semibold px-5"
+            >
+              {mode === "create" ? "Create Task" : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
-export default TaskModal;
+export default TaskModal

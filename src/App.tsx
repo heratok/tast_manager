@@ -1,17 +1,14 @@
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
-import Main from "./components/Main";
 import Dashboard from "./components/Dashboard";
 import Settings from "./components/Settings";
 import KanbanBoard from "./components/KanbanBoard";
 import { NotificationContainer } from "./components/NotificationContainer";
-import {
-  NotificationProvider,
-  useNotifications,
-} from "./context/NotificationContext";
+import { NotificationProvider } from "./context/NotificationContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import "./App.css";
+import { MotionConfig } from "framer-motion";
+import { useNotifications } from "./hooks/useNotifications";
 
 function AppContent() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -33,12 +30,13 @@ function AppContent() {
       case "settings":
         return <Settings />;
       default:
-        return <Main />;
+        return <Dashboard />;
     }
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-100 dark:bg-gray-900 transition-colors duration-300 overflow-hidden">
+    <MotionConfig reducedMotion="user">
+    <div className="h-screen flex flex-col bg-background text-foreground transition-colors duration-300 overflow-hidden">
       <Navbar toggleSidebar={toggleSidebar} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar
@@ -56,6 +54,7 @@ function AppContent() {
         onClose={removeNotification}
       />
     </div>
+    </MotionConfig>
   );
 }
 

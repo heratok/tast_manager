@@ -1,85 +1,103 @@
-import React from "react";
-import { useTheme } from "../hooks/useTheme";
+import React from "react"
+import { useTheme } from "../hooks/useTheme"
+import { Button } from "./ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
+import { Sun, Moon, Menu, CheckSquare, Sparkles } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface NavbarProps {
   toggleSidebar: () => void;
 }
 
 const Navbar: React.FC<NavbarProps> = ({ toggleSidebar }) => {
-  const { themeColors, isDarkMode, setIsDarkMode } = useTheme();
-  const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-  };
+  const { isDarkMode, setIsDarkMode } = useTheme()
 
   return (
-    <nav
-      className={`${themeColors.primary} dark:${themeColors.secondary} text-white p-3 md:p-4 shadow-md transition-colors duration-200`}
+    <motion.header
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/80 backdrop-blur-md transition-all duration-200"
     >
-      <div className="container mx-auto flex justify-between items-center">
+      <div className="flex h-14 items-center justify-between px-4 md:px-6">
         {/* Left: App Logo */}
-        <div className="flex items-center space-x-2">
-          <div className="w-7 h-7 md:w-8 md:h-8 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
-            <span className="text-blue-600 font-bold text-xs md:text-sm">
-              TM
+        <div className="flex items-center space-x-3">
+          <motion.div
+            whileHover={{ scale: 1.05, rotate: -5 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+          >
+            <CheckSquare className="size-5" />
+          </motion.div>
+          <div className="flex items-center space-x-2">
+            <span className="font-bold text-base md:text-lg text-primary">
+              TaskFlow Pro
+            </span>
+            <span className="hidden sm:inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+              <Sparkles className="mr-0.5 size-2.5 animate-pulse" />
+              v1.0
             </span>
           </div>
-          <h1 className="text-lg md:text-xl font-bold truncate">
-            Task Manager Pro
-          </h1>
         </div>
 
-        {/* Right: Dark mode toggle + user avatar */}
-        <div className="flex items-center space-x-2 md:space-x-4">
-          {/* Dark mode toggle */}
-          <button
-            onClick={toggleDarkMode}
-            className="p-2 rounded-lg hover:bg-blue-700 transition-colors"
+        {/* Right: Actions */}
+        <div className="flex items-center space-x-2">
+          {/* Theme Toggle Button with animation */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsDarkMode(!isDarkMode)}
+             className="relative size-11 rounded-xl hover:bg-muted"
             aria-label="Toggle dark mode"
           >
-            {isDarkMode ? (
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-              </svg>
-            )}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              {isDarkMode ? (
+                <motion.div
+                  key="sun"
+                  initial={{ rotate: -90, scale: 0, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={{ rotate: 90, scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  <Sun className="size-5 text-amber-500" />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="moon"
+                  initial={{ rotate: 90, scale: 0, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={{ rotate: -90, scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  <Moon className="size-5 text-slate-700" />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </Button>
 
-          {/* User avatar - hidden on very small screens */}
-          <div className="hidden sm:flex w-8 h-8 bg-white rounded-full items-center justify-center">
-            <span className="text-blue-600 font-bold text-sm">U</span>
-          </div>
+          {/* User Avatar */}
+          <motion.div whileHover={{ scale: 1.05 }} className="cursor-pointer">
+            <Avatar className="size-8 rounded-xl border border-border">
+              <AvatarImage src="" alt="User avatar" />
+              <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                U
+              </AvatarFallback>
+            </Avatar>
+          </motion.div>
 
-          {/* Mobile menu button */}
-          <button
-            className="md:hidden text-white focus:outline-none p-1"
+          {/* Mobile Menu Trigger */}
+          <Button
+            variant="ghost"
+            size="icon"
+             className="md:hidden size-11 rounded-xl"
             onClick={toggleSidebar}
             aria-label="Toggle sidebar"
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          </button>
+            <Menu className="size-5" />
+          </Button>
         </div>
       </div>
-    </nav>
-  );
-};
+    </motion.header>
+  )
+}
 
-export default Navbar;
+export default Navbar

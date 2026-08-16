@@ -1,16 +1,17 @@
-import React, { useState } from "react";
-import { useTaskManager } from "../hooks/useTaskManager";
-import { useTaskFilters } from "../hooks/useTaskFilters";
-import FilterBar from "./FilterBar";
-import TaskBoard from "./TaskBoard";
-import TaskModal from "./TaskModal";
-import { useTheme } from "../hooks/useTheme";
-import type { Task } from "../hooks/useTaskFilters";
-import type { TaskFormData } from "../hooks/useTaskManager";
+import React, { useState } from "react"
+import { useTaskManager } from "../hooks/useTaskManager"
+import { useTaskFilters } from "../hooks/useTaskFilters"
+import FilterBar from "./FilterBar"
+import TaskBoard from "./TaskBoard"
+import TaskModal from "./TaskModal"
+import { Button } from "./ui/button"
+import { Plus } from "lucide-react"
+import { motion } from "framer-motion"
+import type { Task } from "../hooks/useTaskFilters"
+import type { TaskFormData } from "../hooks/useTaskManager"
 
 const KanbanBoard: React.FC = () => {
-  const { tasks, addTask, updateTask, deleteTask, moveTask } = useTaskManager();
-  const { themeColors } = useTheme();
+  const { tasks, addTask, updateTask, deleteTask, moveTask } = useTaskManager()
   const {
     filters,
     updateFilter,
@@ -19,83 +20,77 @@ const KanbanBoard: React.FC = () => {
     hasActiveFilters,
     totalTasks,
     filteredCount,
-  } = useTaskFilters(tasks);
+  } = useTaskFilters(tasks)
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState<Task | undefined>();
-  const [modalMode, setModalMode] = useState<"create" | "edit">("create");
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<Task | undefined>()
+  const [modalMode, setModalMode] = useState<"create" | "edit">("create")
 
   const handleNewTask = () => {
-    setEditingTask(undefined);
-    setModalMode("create");
-    setIsModalOpen(true);
-  };
+    setEditingTask(undefined)
+    setModalMode("create")
+    setIsModalOpen(true)
+  }
 
   const handleEditTask = (task: Task) => {
-    setEditingTask(task);
-    setModalMode("edit");
-    setIsModalOpen(true);
-  };
+    setEditingTask(task)
+    setModalMode("edit")
+    setIsModalOpen(true)
+  }
 
   const handleDeleteTask = (taskId: string) => {
-    deleteTask(taskId);
-  };
+    deleteTask(taskId)
+  }
 
   const handleSaveTask = (taskData: TaskFormData) => {
     if (modalMode === "create") {
-      addTask(taskData);
+      addTask(taskData)
     } else if (editingTask) {
-      updateTask(editingTask.id, taskData);
+      updateTask(editingTask.id, taskData)
     }
-  };
+  }
 
   const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingTask(undefined);
-  };
+    setIsModalOpen(false)
+    setEditingTask(undefined)
+  }
 
   const handleMoveTask = (taskId: string, newStatus: Task["status"]) => {
-    moveTask(taskId, newStatus);
-  };
+    moveTask(taskId, newStatus)
+  }
 
   return (
-    <div className="flex-1 p-4 md:p-6 bg-gray-100 dark:bg-gray-900 h-full flex flex-col">
-      <div className="container mx-auto max-w-7xl h-full flex flex-col">
+    <div className="min-w-0 flex-1 p-4 md:p-6 bg-background h-full flex flex-col overflow-y-auto">
+      <div className="container mx-auto max-w-7xl h-full flex flex-col space-y-6">
         {/* Header */}
-        <div className="mb-6 md:mb-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2 truncate">
-                My Tasks
-              </h1>
-              <p className="text-sm md:text-base text-gray-600 dark:text-gray-300">
-                Organize and track your tasks with our Kanban board
-              </p>
-            </div>
-            <button
-              onClick={handleNewTask}
-              className={`${themeColors.primary} ${themeColors.primaryHover} text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2 w-full sm:w-auto justify-center`}
-            >
-              <svg
-                className="w-5 h-5 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              <span className="whitespace-nowrap">New Task</span>
-            </button>
+        <motion.div
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+        >
+          <div className="space-y-1">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
+              My Tasks
+            </h1>
+            <p className="text-sm md:text-base text-muted-foreground">
+              Organize, prioritize, and track your progress with our dynamic Kanban board
+            </p>
           </div>
-        </div>
+          <Button
+            onClick={handleNewTask}
+            className="rounded-xl h-10 px-4 text-xs font-semibold flex items-center gap-1.5 w-full sm:w-auto shadow-sm hover:shadow-md hover:scale-[1.01] transition-all"
+          >
+            <Plus className="size-4 shrink-0 stroke-[2.5px]" />
+            New Task
+          </Button>
+        </motion.div>
 
         {/* Filters and Search */}
-        <div className="mb-4 md:mb-6">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
           <FilterBar
             filters={filters}
             onUpdateFilter={updateFilter}
@@ -104,17 +99,22 @@ const KanbanBoard: React.FC = () => {
             totalTasks={totalTasks}
             filteredCount={filteredCount}
           />
-        </div>
+        </motion.div>
 
         {/* Kanban Board */}
-        <div className="flex-1">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.18 }}
+          className="flex-1 min-h-0"
+        >
           <TaskBoard
             filteredTasks={filteredTasks}
             onEditTask={handleEditTask}
             onDeleteTask={handleDeleteTask}
             onMoveTask={handleMoveTask}
           />
-        </div>
+        </motion.div>
 
         {/* Task Modal */}
         <TaskModal
@@ -126,7 +126,7 @@ const KanbanBoard: React.FC = () => {
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default KanbanBoard;
+export default KanbanBoard

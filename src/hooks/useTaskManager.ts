@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Task } from './useTaskFilters';
-import { useNotifications } from '../context/NotificationContext';
+import { useNotifications } from './useNotifications';
 
 export interface TaskFormData {
   title: string;
